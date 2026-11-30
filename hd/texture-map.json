@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "game": "baddudes",
+  "scale": 4,
+  "coordinateSystem": "original arcade pixels",
+  "fallback": "original",
+  "keyFields": [
+    "graphics_region",
+    "tile_code",
+    "palette"
+  ],
+  "preserve": [
+    "flip_x",
+    "flip_y",
+    "priority",
+    "clip",
+    "scroll",
+    "logical_bounds"
+  ],
+  "atlases": [],
+  "replacements": []
+}
