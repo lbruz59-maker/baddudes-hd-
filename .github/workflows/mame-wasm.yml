@@ -68,6 +68,10 @@ jobs:
               for macro in (b"GAMENOUN", b"GAMESNOUN", b"CONFIGNAME", b"APPNAME"):
                   fixed = fixed.replace(b'"' + macro + b'"', b'" ' + macro + b' "')
               if fixed != b: f.write_bytes(fixed)
+          p = Path("Makefile")
+          s = p.read_text()
+          assert "-std=gnu++11" in s
+          p.write_text(s.replace("-std=gnu++11", "-std=gnu++11 -Wno-c++11-narrowing"))
           PY
       - name: Compile experimental Libretro core
         run: |
