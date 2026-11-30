@@ -57,6 +57,10 @@ jobs:
           s = f.read_text()
           assert "path_default_slash()" in s
           f.write_text(s.replace('path_default_slash()', '"/"'))
+          f = Path("src/emu/romload.c")
+          s = f.read_text()
+          assert '"GAMENOUN"' in s
+          f.write_text(s.replace('"GAMENOUN"', '" GAMENOUN "'))
           PY
       - name: Compile experimental Libretro core
         run: |
