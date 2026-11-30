@@ -53,6 +53,10 @@ jobs:
               b = f.read_bytes()
               if b"tr1/type_traits" in b or b"std::tr1" in b:
                   f.write_bytes(b.replace(b"tr1/type_traits",b"type_traits").replace(b"std::tr1",b"std"))
+          f = Path("src/osd/retro/retromain.c")
+          s = f.read_text()
+          assert "path_default_slash()" in s
+          f.write_text(s.replace('path_default_slash()', '"/"'))
           PY
       - name: Compile experimental Libretro core
         run: |
