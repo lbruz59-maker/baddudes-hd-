@@ -47,7 +47,12 @@ jobs:
              LDFLAGS += -sSIDE_MODULE=1 -Wl,--no-entry
           else ifeq ($(platform), unix)"""
           assert anchor in s
-          p.write_text(s.replace(anchor,port,1))
+          p.write_text(s.replace(anchor,port,1).replace("-std=gnu++98","-std=gnu++11"))
+          for f in Path("src").rglob("*"):
+              if f.suffix not in (".h", ".c", ".cpp", ".hpp"): continue
+              b = f.read_bytes()
+              if b"tr1/type_traits" in b or b"std::tr1" in b:
+                  f.write_bytes(b.replace(b"tr1/type_traits",b"type_traits").replace(b"std::tr1",b"std"))
           PY
       - name: Compile experimental Libretro core
         run: |
