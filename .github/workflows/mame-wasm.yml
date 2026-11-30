@@ -43,7 +43,7 @@ jobs:
              PTR64 = 0
              FORCE_DRC_C_BACKEND = 1
              X86_SH2DRC = 0
-             CCOMFLAGS += -fsigned-char -Wno-error -Wno-deprecated-declarations
+             CCOMFLAGS += -fsigned-char -Wno-error -Wno-deprecated-declarations -Wno-c++11-narrowing
              LDFLAGS += -sSIDE_MODULE=1 -Wl,--no-entry
           else ifeq ($(platform), unix)"""
           assert anchor in s
