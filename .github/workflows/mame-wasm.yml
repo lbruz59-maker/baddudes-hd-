@@ -1,4 +1,4 @@
-name: MAME WASM baseline
+name: MAME 2010 WASM experimental
 on:
   workflow_dispatch:
   push:
@@ -11,31 +11,55 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          repository: mamedev/mame
-          ref: mame0289
-          path: mame
+          repository: libretro/mame2010-libretro
+          path: core
       - uses: actions/checkout@v4
         with:
           repository: emscripten-core/emsdk
           path: emsdk
-      - name: Install dependencies
+      - name: Configure Emscripten
         run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential python3 pkg-config
           cd emsdk
-          ./emsdk install 6.0.2
-          ./emsdk activate 6.0.2
-      - name: Build DEC0 arcade driver
+          ./emsdk install 3.1.74
+          ./emsdk activate 3.1.74
+      - name: Add portable WebAssembly target
+        run: |
+          cd core
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("Makefile")
+          s = p.read_text()
+          anchor = "ifeq ($(platform), unix)"
+          port = """ifeq ($(platform), emscripten)
+             TARGETLIB := mame2010_libretro.wasm
+             TARGETOS = linux
+             CC = emcc
+             CXX = em++
+             AR = emar
+             LD = em++
+             NATIVECC = g++
+             NATIVELD = g++
+             NATIVECFLAGS = -std=gnu99
+             PTR64 = 0
+             FORCE_DRC_C_BACKEND = 1
+             X86_SH2DRC = 0
+             CCOMFLAGS += -fsigned-char -Wno-error -Wno-deprecated-declarations
+             LDFLAGS += -sSIDE_MODULE=1 -Wl,--no-entry
+          else ifeq ($(platform), unix)"""
+          assert anchor in s
+          p.write_text(s.replace(anchor,port,1))
+          PY
+      - name: Compile experimental Libretro core
         run: |
           source emsdk/emsdk_env.sh
-          embuilder build sdl3 sdl3_ttf
-          cd mame
-          emmake make SUBTARGET=baddudes SOURCES=src/mame/dataeast/dec0.cpp -j2
+          cd core
+          set -o pipefail
+          emmake make platform=emscripten PTR64=0 FORCE_DRC_C_BACKEND=1 X86_SH2DRC=0 OPTIMIZE=2 -j2 2>&1 | tee build.log
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: mame-baddudes-wasm
+          name: mame2010-experimental
           path: |
-            mame/*.js
-            mame/*.wasm
-            mame/*.data
-          if-no-files-found: error
+            core/build.log
+            core/mame2010_libretro.wasm
+          if-no-files-found: warn
