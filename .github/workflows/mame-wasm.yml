@@ -72,6 +72,12 @@ jobs:
           s = p.read_text()
           assert "-std=gnu++11" in s
           p.write_text(s.replace("-std=gnu++11", "-std=gnu++11 -Wno-c++11-narrowing"))
+          p = Path("Makefile")
+          s = p.read_text()
+          # Apply PIC to target compiler commands, not native build tools.
+          s = s.replace("CC = emcc\n", "CC = emcc -fPIC\n").replace("CXX = em++\n", "CXX = em++ -fPIC\n")
+          assert "CC = emcc -fPIC" in s and "CXX = em++ -fPIC" in s
+          p.write_text(s)
           PY
       - name: Compile experimental Libretro core
         run: |
