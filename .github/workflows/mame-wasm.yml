@@ -61,6 +61,13 @@ jobs:
           s = f.read_text()
           assert '"GAMENOUN"' in s
           f.write_text(s.replace('"GAMENOUN"', '" GAMENOUN "'))
+          for f in Path("src").rglob("*"):
+              if f.suffix not in (".h", ".c", ".cpp", ".hpp"): continue
+              b = f.read_bytes()
+              fixed = b
+              for macro in (b"GAMENOUN", b"GAMESNOUN", b"CONFIGNAME", b"APPNAME"):
+                  fixed = fixed.replace(b'"' + macro + b'"', b'" ' + macro + b' "')
+              if fixed != b: f.write_bytes(fixed)
           PY
       - name: Compile experimental Libretro core
         run: |
