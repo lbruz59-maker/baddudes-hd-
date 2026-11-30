@@ -86,6 +86,29 @@ jobs:
                   assert expr in s, expr
                   s = s.replace(expr, f"static_cast<uint8_t>({expr})")
           f.write_text(s)
+          # Restrict the generated driver registry to Bad Dudes and its parent.
+          p = Path("Makefile")
+          s = p.read_text()
+          import re
+          s, n = re.subn(r'(?m)^([ \t]*\$\(MAKELIST\) \$< >\$@)[ \t]* experimental Libretro core
+        run: |
+          source emsdk/emsdk_env.sh
+          cd core
+          set -o pipefail
+          emmake make platform=emscripten PTR64=0 FORCE_DRC_C_BACKEND=1 X86_SH2DRC=0 OPTIMIZE=2 -j2 2>&1 | tee build.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mame2010-experimental
+          path: |
+            core/build.log
+            core/mame2010_libretro.wasm
+          if-no-files-found: warn
+, '\\1', s)
+          # Replace the registry input immediately before make runs.
+          p = Path("src/mame/mame.lst")
+          p.parent.mkdir(parents=True, exist_ok=True)
+          p.write_text("baddudes\n")
           PY
       - name: Compile experimental Libretro core
         run: |
