@@ -1,0 +1,35 @@
+name: Inspect MAME WASM ABI
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/inspect-wasm.yml'
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: mame2010-experimental
+          run-id: 46527853321
+          github-token: ${{ github.token }}
+          path: core
+      - name: Inspect imports and exports
+        run: |
+          node <<'JS' | tee abi.json
+          const fs = require('fs');
+          const path = 'core/mame2010_libretro.wasm';
+          const mod = new WebAssembly.Module(fs.readFileSync(path));
+          const imports = WebAssembly.Module.imports(mod);
+          const exports = WebAssembly.Module.exports(mod);
+          console.log(JSON.stringify({imports,exports},null,2));
+          const required = ['retro_init','retro_run','retro_load_game','retro_set_environment','retro_set_video_refresh'];
+          const missing = required.filter(n => !exports.some(e => e.name === n || e.name === '_'+n));
+          if(missing.length) { console.error('Missing ABI:',missing); process.exitCode=1; }
+          JS
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mame-wasm-abi
+          path: abi.json
