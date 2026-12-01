@@ -116,6 +116,17 @@ jobs:
           assert "if (x>256) continue;" in s
           s = s.replace("if (x>256) continue;", "if (x>cliprect->max_x+16) continue;", 1)
           p.write_text(s)
+          # Diagnose native tilemap coverage in the extra 128 columns.
+          p = Path("src/mame/video/dec0.c")
+          s = p.read_text()
+          anchor = "src_x++;"
+          assert anchor in s
+          s = s.replace(anchor, """#ifdef __EMSCRIPTEN__
+                      if (x == 383 && y == 120 && (flags & TILEMAP_DRAW_OPAQUE))
+                          EM_ASM({ if (Module.onWideTilemap) Module.onWideTilemap($0,$1,$2,$3); }, src_bitmap->width, src_bitmap->height, scrollx, scrolly);
+          #endif
+                      src_x++;""", 1)
+          p.write_text(s)
           # Restrict the generated driver registry to Bad Dudes.
           p = Path("src/mame/mamedriv.c")
           s = p.read_text()
