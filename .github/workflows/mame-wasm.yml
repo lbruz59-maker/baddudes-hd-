@@ -161,6 +161,19 @@ jobs:
           #endif
               width_mask = src_bitmap->width - 1;""", 1)
           p.write_text(s)
+          # Export original tile RAM on demand, including exact tile and palette IDs.
+          p = Path("src/mame/video/dec0.c")
+          s = p.read_text()
+          anchor = "VIDEO_UPDATE( baddudes )\n{"
+          assert anchor in s
+          s = s.replace(anchor, anchor + """
+          #ifdef __EMSCRIPTEN__
+              EM_ASM({
+                  if (Module.onDec0TileRAM) Module.onDec0TileRAM($0,$1,$2,$3,$4,$5);
+              }, dec0_pf2_data, dec0_pf3_data, dec0_pf2_control_0[3]&3, dec0_pf3_control_0[3]&3, dec0_pf2_control_1[0], dec0_pf3_control_1[0]);
+          #endif
+          """, 1)
+          p.write_text(s)
           # Restrict the generated driver registry to Bad Dudes.
           p = Path("src/mame/mamedriv.c")
           s = p.read_text()
