@@ -2,8 +2,10 @@ name: Publish native Bad Dudes
 on:
   workflow_run:
     workflows: ['MAME 2010 WASM experimental']
+    branches: [main]
     types: [completed]
   push:
+    branches: [main]
     paths:
       - '.github/workflows/publish-native.yml'
       - 'index.html'
@@ -27,7 +29,7 @@ jobs:
         id: build
         env:
           GH_TOKEN: ${{ github.token }}
-        run: echo "id=$(gh api repos/${{ github.repository }}/actions/workflows/mame-wasm.yml/runs?status=success --jq '.workflow_runs[0].id')" >> "$GITHUB_OUTPUT"
+        run: echo "id=$(gh api 'repos/${{ github.repository }}/actions/workflows/mame-wasm.yml/runs?status=success&branch=main' --jq '.workflow_runs[0].id')" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
         with:
           name: mame2010-experimental
