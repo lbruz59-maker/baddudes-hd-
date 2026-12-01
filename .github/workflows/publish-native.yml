@@ -1,5 +1,8 @@
 name: Publish native Bad Dudes
 on:
+  workflow_run:
+    workflows: ['MAME 2010 WASM experimental']
+    types: [completed]
   push:
     paths:
       - '.github/workflows/publish-native.yml'
@@ -12,16 +15,22 @@ permissions:
   id-token: write
 jobs:
   publish:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Find latest successful native build
+        id: build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "id=$(gh api repos/${{ github.repository }}/actions/workflows/mame-wasm.yml/runs?status=success --jq '.workflow_runs[0].id')" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
         with:
           name: mame2010-experimental
-          run-id: 46585784242
+          run-id: ${{ steps.build.outputs.id }}
           github-token: ${{ github.token }}
           path: native
       - run: |
