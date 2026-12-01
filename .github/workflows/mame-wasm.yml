@@ -158,6 +158,12 @@ jobs:
               EM_ASM({
                   if (Module.onDec0TileLayer) Module.onDec0TileLayer($0,$1,$2,$3,$4,$5);
               }, control1 == dec0_pf2_control_1 ? 2 : (control1 == dec0_pf3_control_1 ? 3 : 1), src_bitmap->width, src_bitmap->height, scrollx, scrolly, flags);
+              if (control1 == dec0_pf2_control_1 || control1 == dec0_pf3_control_1)
+              {
+                  EM_ASM({
+                      if (Module.onDec0DecorPass) Module.onDec0DecorPass($0,$1,$2,$3,$4,$5,$6,$7);
+                  }, control1 == dec0_pf2_control_1 ? 2 : 3, control1 == dec0_pf2_control_1 ? dec0_pf2_data : dec0_pf3_data, control0[3]&3, scrollx, scrolly, flags, row_scroll_enabled, col_scroll_enabled);
+              }
           #endif
               width_mask = src_bitmap->width - 1;""", 1)
           p.write_text(s)
