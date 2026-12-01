@@ -209,6 +209,20 @@ jobs:
           #endif
           """, 1)
           p.write_text(s)
+          # Export final indexed frame for exact palette-based decor masking.
+          p = Path("src/mame/video/dec0.c")
+          s = p.read_text()
+          start = s.index("VIDEO_UPDATE( baddudes )")
+          end = s.index("return 0;", s.index("/* WARNING: inverted", start))
+          s = s[:end] + """#ifdef __EMSCRIPT__
+              EM_ASM({
+                  if (Module.onDec0IndexedFrame) Module.onDec0IndexedFrame($0,$1,$2,$3,$4);
+              }, BITMAP_ADDR16(bitmap, cliprect->min_y, cliprect->min_x),
+                 BITMAP_ADDR16(bitmap, 1, 0) - BITMAP_ADDR16(bitmap, 0, 0),
+                 cliprect->max_x-cliprect->min_x+1, cliprect->max_y-cliprect->min_y+1, cliprect->min_y);
+          #endif
+              """ + s[end:]
+          p.write_text(s)
           # Restrict the generated driver registry to Bad Dudes.
           p = Path("src/mame/mamedriv.c")
           s = p.read_text()
