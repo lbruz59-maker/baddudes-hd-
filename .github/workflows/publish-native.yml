@@ -7,6 +7,7 @@ on:
     paths:
       - '.github/workflows/publish-native.yml'
       - 'index.html'
+      - 'hd.html'
   workflow_dispatch:
 permissions:
   contents: read
@@ -35,7 +36,7 @@ jobs:
           path: native
       - run: |
           mkdir -p site/core
-          cp index.html site/
+          cp index.html hd.html site/
           cp "$(find native -name mame2010_libretro.js -print -quit)" site/core/
           cp "$(find native -name mame2010_libretro.wasm -print -quit)" site/core/
       - uses: actions/upload-pages-artifact@v3
