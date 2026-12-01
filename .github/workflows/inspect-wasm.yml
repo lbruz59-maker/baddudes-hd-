@@ -6,12 +6,15 @@ on:
       - '.github/workflows/inspect-wasm.yml'
 jobs:
   inspect:
+    permissions:
+      actions: read
+      contents: read
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with:
           name: mame2010-experimental
-          run-id: 46527853321
+          run-id: 46584816775
           github-token: ${{ github.token }}
           path: core
       - name: Inspect imports and exports
