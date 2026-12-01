@@ -11,6 +11,9 @@ on:
       - 'index.html'
       - 'hd.html'
   workflow_dispatch:
+concurrency:
+  group: bad-dudes-pages
+  cancel-in-progress: false
 permissions:
   contents: read
   actions: read
@@ -60,7 +63,7 @@ jobs:
           cp hd.html site/wide/index.html
           cp "$(find wide -name mame2010_libretro.js -print -quit)" site/wide/core/
           cp "$(find wide -name mame2010_libretro.wasm -print -quit)" site/wide/core/
-          sed -i 's/v=23/v=wide1/g;s/V55 — proportions originales préservées/16:10 — prototype natif/g' site/wide/index.html
+          sed -i "s/v=23/v=wide${{ steps.wide.outputs.id }}/g" site/wide/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
