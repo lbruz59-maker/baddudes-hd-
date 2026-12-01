@@ -190,7 +190,7 @@ jobs:
                       if (!g) continue;
                       for (unsigned int code = 0; code < g->total_elements; code++)
                       {
-                          const UINT8 *pixels = gfx_element_get_data(g, code);
+                          const uint8_t *pixels = gfx_element_get_data(g, code);
                           EM_ASM({
                               if (Module.onDec0AtlasTile) Module.onDec0AtlasTile($0,$1,$2,$3);
                           }, layer+1, code, pixels, g->line_modulo);
