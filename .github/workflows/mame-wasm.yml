@@ -177,7 +177,7 @@ jobs:
           # Export decoded original tile pixels once when requested by the browser.
           p = Path("src/mame/video/dec0.c")
           s = p.read_text()
-          anchor = "VIDEO_UPDATE( baddudes )\\n{"
+          anchor = "VIDEO_UPDATE( baddudes )\n{"
           assert anchor in s
           s = s.replace(anchor, anchor + """
           #ifdef __EMSCRIPTEN__
