@@ -1,8 +1,8 @@
 name: Publish native Bad Dudes
 on:
   workflow_run:
-    workflows: ['MAME 2010 WASM experimental']
-    branches: [main]
+    workflows: ['MAME 2010 WASM experimental', 'MAME 2010 WASM native widescreen experiment']
+    branches: [main, experimental-native-16-10]
     types: [completed]
   push:
     branches: [main]
@@ -41,6 +41,26 @@ jobs:
           cp index.html hd.html site/
           cp "$(find native -name mame2010_libretro.js -print -quit)" site/core/
           cp "$(find native -name mame2010_libretro.wasm -print -quit)" site/core/
+      - name: Find successful widescreen build
+        id: wide
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "id=$(gh api 'repos/${{ github.repository }}/actions/workflows/mame-wasm.yml/runs?status=success&branch=experimental-native-16-10' --jq '.workflow_runs[0].id // empty')" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        if: steps.wide.outputs.id != ''
+        with:
+          name: mame2010-native-16-10
+          run-id: ${{ steps.wide.outputs.id }}
+          github-token: ${{ github.token }}
+          path: wide
+      - name: Prepare isolated widescreen test
+        if: steps.wide.outputs.id != ''
+        run: |
+          mkdir -p site/wide/core
+          cp hd.html site/wide/index.html
+          cp "$(find wide -name mame2010_libretro.js -print -quit)" site/wide/core/
+          cp "$(find wide -name mame2010_libretro.wasm -print -quit)" site/wide/core/
+          sed -i 's/v=23/v=wide1/g;s/V55 — proportions originales préservées/16:10 — prototype natif/g' site/wide/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
