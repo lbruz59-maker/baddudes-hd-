@@ -29,8 +29,6 @@ jobs:
           cp index.html site/
           cp "$(find native -name mame2010_libretro.js -print -quit)" site/core/
           cp "$(find native -name mame2010_libretro.wasm -print -quit)" site/core/
-      - name: Wait for automatic branch deployment to finish
-        run: sleep 90
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
