@@ -184,6 +184,9 @@ jobs:
               if (EM_ASM_INT({ return Module.requestDec0Atlas ? 1 : 0; }))
               {
                   EM_ASM({ Module.requestDec0Atlas = false; });
+                  EM_ASM({
+                      if (Module.onDec0Palette) Module.onDec0Palette($0,$1);
+                  }, screen->machine->generic.paletteram.u16, screen->machine->generic.paletteram2.u16);
                   for (int layer = 1; layer <= 2; layer++)
                   {
                       const gfx_element *g = screen->machine->gfx[layer];
