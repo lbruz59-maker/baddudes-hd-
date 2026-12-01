@@ -93,9 +93,10 @@ jobs:
           anchor = "while (multi >= 0)"
           assert anchor in s
           s = s.replace(anchor, """#ifdef __EMSCRIPTEN__
-                  EM_ASM({
+                  if (EM_ASM_INT({
                       if (Module.onDec0Sprite) Module.onDec0Sprite($0,$1,$2,$3,$4,$5,$6,$7);
-                  }, sprite, colour, x, y, multi, !!fx, !!fy, inc);
+                      return Module.shouldReplaceDec0Sprite && Module.shouldReplaceDec0Sprite($0,$1,$2,$3,$4,$5,$6,$7) === true ? 1 : 0;
+                  }, sprite, colour, x, y, multi, !!fx, !!fy, inc)) continue;
           #endif
                   while (multi >= 0)""", 1)
           p.write_text(s)
