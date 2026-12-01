@@ -149,6 +149,18 @@ jobs:
           #endif
           """, 1)
           p.write_text(s[:start] + block + s[end:])
+          # Expose original tilemap palette indices and scroll for faithful texture mapping.
+          p = Path("src/mame/video/dec0.c")
+          s = p.read_text()
+          anchor = "width_mask = src_bitmap->width - 1;"
+          assert anchor in s
+          s = s.replace(anchor, """#ifdef __EMSCRIPTEN__
+              EM_ASM({
+                  if (Module.onDec0TileLayer) Module.onDec0TileLayer($0,$1,$2,$3,$4,$5);
+              }, control1 == dec0_pf2_control_1 ? 2 : (control1 == dec0_pf3_control_1 ? 3 : 1), src_bitmap->width, src_bitmap->height, scrollx, scrolly, flags);
+          #endif
+              width_mask = src_bitmap->width - 1;""", 1)
+          p.write_text(s)
           # Restrict the generated driver registry to Bad Dudes.
           p = Path("src/mame/mamedriv.c")
           s = p.read_text()
