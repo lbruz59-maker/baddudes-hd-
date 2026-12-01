@@ -127,6 +127,28 @@ jobs:
           #endif
                       src_x++;""", 1)
           p.write_text(s)
+          # Optional HD background composition: preserve native sprites and HUD.
+          p = Path("src/mame/video/dec0.c")
+          s = p.read_text()
+          start = s.index("VIDEO_UPDATE( baddudes )")
+          end = s.index("VIDEO_UPDATE( robocop )", start)
+          block = s[start:end]
+          anchor = "flip_screen_set(screen->machine, dec0_pf1_control_0[0]&0x80);"
+          assert anchor in block
+          block = block.replace(anchor, anchor + """
+          #ifdef __EMSCRIPTEN__
+              if (EM_ASM_INT({
+                  return Module.usePhotoBackdrop && Module.usePhotoBackdrop($0,$1) ? 1 : 0;
+              }, dec0_pf2_control_1[0], dec0_pf3_control_1[0]))
+              {
+                  bitmap_fill(bitmap, cliprect, 0);
+                  draw_sprites(screen->machine,bitmap,cliprect,0x00,0x00);
+                  dec0_pf1_draw(screen->machine,bitmap,cliprect,0);
+                  return 0;
+              }
+          #endif
+          """, 1)
+          p.write_text(s[:start] + block + s[end:])
           # Restrict the generated driver registry to Bad Dudes.
           p = Path("src/mame/mamedriv.c")
           s = p.read_text()
