@@ -31,7 +31,7 @@ jobs:
           s = p.read_text()
           anchor = "ifeq ($(platform), unix)"
           port = """ifeq ($(platform), emscripten)
-             TARGETLIB := mame2010_libretro.wasm
+             TARGETLIB := mame2010_libretro.js
              TARGETOS = linux
              CC = emcc
              CXX = em++
@@ -44,7 +44,7 @@ jobs:
              FORCE_DRC_C_BACKEND = 1
              X86_SH2DRC = 0
              CCOMFLAGS += -fsigned-char -Wno-error -Wno-deprecated-declarations -Wno-c++11-narrowing
-             LDFLAGS += -sSIDE_MODULE=2 -Wl,--no-entry -Wl,--export=retro_init,--export=retro_deinit,--export=retro_api_version,--export=retro_get_system_info,--export=retro_get_system_av_info,--export=retro_set_environment,--export=retro_set_video_refresh,--export=retro_set_audio_sample,--export=retro_set_audio_sample_batch,--export=retro_set_input_poll,--export=retro_set_input_state,--export=retro_set_controller_port_device,--export=retro_reset,--export=retro_run,--export=retro_load_game,--export=retro_load_game_special,--export=retro_unload_game,--export=retro_get_region,--export=retro_serialize_size,--export=retro_serialize,--export=retro_unserialize,--export=retro_cheat_reset,--export=retro_cheat_set,--export=retro_get_memory_data,--export=retro_get_memory_size
+             LDFLAGS += --no-entry -sMODULARIZE=1 -sEXPORT_NAME=createMameCore -sALLOW_MEMORY_GROWTH=1 -sALLOW_TABLE_GROWTH=1 -sFORCE_FILESYSTEM=1 -sERROR_ON_UNDEFINED_SYMBOLS=1 -sEXPORTED_RUNTIME_METHODS=FS,addFunction,removeFunction,UTF8ToString -sEXPORTED_FUNCTIONS=_retro_init,_retro_deinit,_retro_api_version,_retro_get_system_info,_retro_get_system_av_info,_retro_set_environment,_retro_set_video_refresh,_retro_set_audio_sample,_retro_set_audio_sample_batch,_retro_set_input_poll,_retro_set_input_state,_retro_set_controller_port_device,_retro_reset,_retro_run,_retro_load_game,_retro_load_game_special,_retro_unload_game,_retro_get_region,_retro_serialize_size,_retro_serialize,_retro_unserialize,_retro_cheat_reset,_retro_cheat_set,_retro_get_memory_data,_retro_get_memory_size,_malloc,_free
           else ifeq ($(platform), unix)"""
           assert anchor in s
           p.write_text(s.replace(anchor,port,1).replace("-std=gnu++98","-std=gnu++11"))
@@ -131,6 +131,7 @@ jobs:
           PY
       - name: Validate WASM in JavaScript
         run: |
+          node -e 'require("./core/mame2010_libretro.js")().then(m=>{if(typeof m._retro_init!=="function")throw Error("Missing retro_init");console.log("Runtime instantiated")}).catch(e=>{console.error(e);process.exit(1)})'
           node -e 'const fs=require("fs"); const m=new WebAssembly.Module(fs.readFileSync("core/mame2010_libretro.wasm")); console.log(WebAssembly.Module.exports(m));'
       - uses: actions/upload-artifact@v4
         if: always()
@@ -140,4 +141,5 @@ jobs:
             core/build.log
             core/wasm-diagnostics.txt
             core/mame2010_libretro.wasm
+            core/mame2010_libretro.js
           if-no-files-found: warn
